@@ -185,10 +185,14 @@ function connect(first){
     peer.on('error',e=>alert('Online hosting failed: '+e.type))}
    setTimeout(()=>handle(m))}};
   hostConnect(sock);ws={readyState:1,send:toHost};toHost(JSON.stringify(first));return}
+ const say=m=>$('list').textContent=m;
+ if(typeof Peer==='undefined')return say('Connection library blocked. Turn off ad blockers and reload.');
+ say('Step 1 of 2: reaching the matchmaking service...');
+ let step=1;setTimeout(()=>{if(!ws.readyState)say(step===1?'Stuck at step 1: your network or a blocker is stopping the matchmaking service.':'Stuck at step 2: found the service, but the two computers cannot connect. Try a phone hotspot or the Render server.')},15000);
  const peer=new Peer();ws={readyState:0};
  const fail=s=>{alert(s);location.reload()};
  peer.on('error',e=>fail(e.type==='peer-unavailable'?'No match with that code':'Connection failed: '+e.type));
- peer.on('open',()=>{const c=peer.connect('trenchline1917-'+first.code.trim().toUpperCase(),{reliable:true});
+ peer.on('open',()=>{step=2;say('Step 2 of 2: connecting to the host...');const c=peer.connect('trenchline1917-'+first.code.trim().toUpperCase(),{reliable:true});
   c.on('open',()=>{ws={readyState:1,send:s=>c.send(s)};tx(first)});c.on('data',d=>handle(JSON.parse(d)));c.on('close',()=>fail('The host left the match'))})}
 const name=()=>$('name').value;
 $('create').onclick=()=>connect({t:'create',name:name(),public:$('public').checked,bots:+$('bots').value});
